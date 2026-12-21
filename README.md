@@ -32,6 +32,22 @@ Come lo Spotify Wrapped, ma con le tue foto: quante ne hai fatte, con cosa, quan
 | Mitraglia | fai tante foto per ogni scena |
 | Tuttofare | fai un po' di tutto |
 
+## Le immagini da condividere
+
+Alla fine trovi anche **sette immagini verticali** (1080x1920), pronte per le storie. Il programma le crea da solo nella cartella `picture-wrapped-2026` e la apre.
+
+Le foto le pesca a caso tra le tue, ma sempre in tema: per la focale preferita una scattata a quella focale, per il buio quella con gli ISO più alti, e così via. I numeri non cambiano, le foto sì.
+
+**Una non ti piace?** Rifai solo quella, con il suo numero:
+
+```sh
+./picture-wrapped-linux -rifai 4
+```
+
+Se invece rilanci il programma normalmente, le rifà tutte e sette.
+
+Prima di pubblicarle controlla chi si vede.
+
 ## Installazione
 
 Non c'è niente da installare: scarica il file del tuo sistema, estrailo e apri il terminale in quella cartella.
@@ -77,8 +93,10 @@ picture-wrapped [opzioni] [anno] [cartella]
 | `./picture-wrapped-linux` | anno corrente, cartella immagini |
 | `./picture-wrapped-linux 2025 ~/Foto` | anno e cartella a scelta |
 | `./picture-wrapped-linux -tutto` | tutte le foto, di ogni anno |
-| `./picture-wrapped-linux -solo R7,2000D` | solo le macchine indicate |
+| `./picture-wrapped-linux -solo X-T5,X100V` | solo le macchine indicate |
 | `./picture-wrapped-linux -veloce` | senza animazioni |
+| `./picture-wrapped-linux -immagini` | solo le immagini, senza le schermate |
+| `./picture-wrapped-linux -rifai 1,4` | rifà solo le immagini 1 e 4 con altre foto |
 
 Le opzioni vanno prima di anno e cartella. Senza cartella cerca in `Pictures/import`, poi in `Pictures` e in `Immagini`.
 
@@ -89,11 +107,11 @@ Le opzioni vanno prima di anno e cartella. Senza cartella cerca in `Pictures/imp
 - **Scene:** focali, ISO e profilo si calcolano sulle scene, non sulle singole foto. Una raffica vale una scena, così trenta scatti di fila non falsano la classifica.
 - **Non supportati:** gli HEIC dell'iPhone e la libreria dell'app Foto del Mac.
 
-**Le tue foto restano tue:** il programma legge solo i dati di scatto, non modifica nessun file e non si collega a internet.
+**Le tue foto restano tue:** il programma le legge soltanto, non modifica nessuna foto e non si collega a internet.
 
 ## Compilare dai sorgenti
 
-Serve [Go](https://go.dev/dl/) 1.21 o successivo. Nessuna dipendenza esterna.
+Serve [Go](https://go.dev/dl/) 1.21 o successivo.
 
 ```sh
 git clone https://github.com/LateralHen/picture-wrapped.git
@@ -102,3 +120,7 @@ go build -o ../picture-wrapped-linux .
 ```
 
 Ogni tag `v*` fa partire una GitHub Action che compila per tutti i sistemi e pubblica la release.
+
+## Licenza
+
+Codice con licenza [MIT](LICENSE). Il carattere Bricolage Grotesque è distribuito con la [SIL Open Font License](sorgenti/caratteri/LICENZA-OFL.txt).

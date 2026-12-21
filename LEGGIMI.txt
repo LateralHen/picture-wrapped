@@ -19,8 +19,10 @@ WINDOWS
 
 OPZIONI (vanno prima di anno e cartella)
     -tutto            tutte le foto, di ogni anno
-    -solo R7,2000D    solo queste macchine
+    -solo X-T5,X100V  solo queste macchine
     -veloce           niente animazioni
+    -immagini         solo le immagini, senza le schermate
+    -rifai 4          rifà solo l'immagine 4 con un'altra foto
     -h                aiuto
   Per un altro anno: ./picture-wrapped-linux 2025 ~/Pictures
 
@@ -28,4 +30,6 @@ Legge CR3, CR2, NEF, ARW, DNG, RAF, ORF, RW2, PEF e JPG, di qualsiasi macchina,
 sottocartelle comprese. Un JPG che ha già il suo RAW conta una volta sola.
 Senza cartella usa Pictures/import, se c'è, altrimenti Pictures.
 I riquadri si adattano alla finestra, anche se la allarghi mentre è aperto.
+Alla fine crea sette immagini da condividere e apre la cartella. Le foto sono
+scelte a caso; se una non ti piace, rifai solo quella con -rifai e il numero.
 Non legge gli HEIC dell'iPhone né la libreria dell'app Foto.

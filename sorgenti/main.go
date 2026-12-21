@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"math"
 	"os"
+	"os/exec"
 	"os/signal"
 	"path/filepath"
 	"regexp"
@@ -32,12 +33,17 @@ Uso: picture-wrapped [opzioni] [anno] [cartella]
   picture-wrapped                       anno corrente, cartella immagini
   picture-wrapped 2025 ~/Foto           anno e cartella a scelta
   picture-wrapped -tutto                tutte le foto, di ogni anno
-  picture-wrapped -solo R7,2000D        solo queste macchine
+  picture-wrapped -solo X-T5,X100V      solo queste macchine
 
 Opzioni:
   -tutto     non filtra per anno
   -solo X,Y  conta solo i modelli che contengono X o Y
   -veloce    niente animazioni
+  -immagini  crea solo le immagini, senza le schermate nel terminale
+  -rifai 4   rifà solo l'immagine 4 con un'altra foto; anche più d'una: 1,4
+
+Alla fine salva il riepilogo anche come immagini da condividere (1080x1920),
+nella cartella da cui lo lanci. Le foto sono scelte a caso ogni volta.
 
 Conta RAW e JPG, sottocartelle comprese; un JPG che ha già il suo RAW conta
 una volta sola. Legge soltanto, non modifica nulla.
@@ -46,6 +52,8 @@ una volta sola. Legge soltanto, non modifica nulla.
 func main() {
 	tutto := flag.Bool("tutto", false, "")
 	veloce := flag.Bool("veloce", false, "")
+	immagini := flag.Bool("immagini", false, "")
+	rifai := flag.String("rifai", "", "")
 	solo := flag.String("solo", "", "")
 	flag.Usage = func() { fmt.Print(aiuto) }
 	flag.Parse()
@@ -87,8 +95,54 @@ func main() {
 		}
 		titolo = strconv.Itoa(anno)
 	}
-	mostra(foto, titolo)
-	ripristina()
+	riepilogo := riassumi(foto, titolo)
+	soloImmagini := *immagini || *rifai != ""
+	if !tty && !soloImmagini { // rediretto in un file: solo il testo
+		mostra(riepilogo)
+		return
+	}
+	// Le immagini si preparano mentre scorrono le schermate.
+	dove := "picture-wrapped-" + strings.ReplaceAll(titolo, " ", "-")
+	var salvate []string
+	var err error
+	pronte := make(chan bool)
+	go func() {
+		salvate, err = salvaImmagini(riepilogo, dove, *rifai)
+		close(pronte)
+	}()
+	if !soloImmagini {
+		mostra(riepilogo)
+		ripristina()
+		fmt.Println()
+	}
+	<-pronte
+	if err != nil {
+		errore("Immagini non salvate: " + err.Error())
+	}
+	if assoluto, e := filepath.Abs(dove); e == nil {
+		dove = assoluto
+	}
+	riga(plurale(len(salvate), "immagine salvata", "immagini salvate") + " in " + dove)
+	if *rifai != "" {
+		dove = filepath.Join(dove, salvate[0]) // si guarda subito quella rifatta
+	} else {
+		riga("Per cambiare la foto di una sola: aggiungi -rifai e il suo numero")
+	}
+	if tty {
+		apri(dove)
+	}
+}
+
+// apri mostra una cartella o un'immagine; se non ci riesce, pazienza.
+func apri(percorso string) {
+	comando := "xdg-open"
+	switch runtime.GOOS {
+	case "darwin":
+		comando = "open"
+	case "windows":
+		comando = "explorer"
+	}
+	_ = exec.Command(comando, percorso).Start()
 }
 
 func errore(msg string) {
@@ -380,33 +434,55 @@ func ritratto(foto, sc []Foto) (nome, perche string) {
 
 // --- schermate ---
 
-func mostra(foto []Foto, titolo string) {
+// Riepilogo raccoglie i numeri dell'anno, per il terminale e per le immagini.
+type Riepilogo struct {
+	titolo                                          string // "2026" o "di sempre"
+	foto, scene                                     []Foto
+	giornate, macchine, lenti, focali, ore, perMese []voce
+	mese                                            int // il mese con più foto, da 0
+	pieno                                           time.Time
+	profilo, perche                                 string
+}
+
+func riassumi(foto []Foto, titolo string) Riepilogo {
 	sc := scene(foto)
-	giornate := classifica(foto, func(f Foto) string { return f.Quando.Format("2006-01-02") })
-	macchine := classifica(foto, func(f Foto) string { return f.Macchina })
-	lenti := classifica(foto, func(f Foto) string { return f.Lente })
-	focali := classifica(sc, func(f Foto) string {
-		if f.Focale <= 0 {
-			return ""
-		}
-		return strconv.Itoa(int(math.Round(f.Focale)))
-	})
-	ore := classifica(foto, func(f Foto) string { return f.Quando.Format("15") })
-	perMese := make([]voce, 12)
-	for i := range perMese {
-		perMese[i].nome = mesi[i]
+	r := Riepilogo{
+		titolo:   titolo,
+		foto:     foto,
+		scene:    sc,
+		giornate: classifica(foto, func(f Foto) string { return f.Quando.Format("2006-01-02") }),
+		macchine: classifica(foto, func(f Foto) string { return f.Macchina }),
+		lenti:    classifica(foto, func(f Foto) string { return f.Lente }),
+		focali: classifica(sc, func(f Foto) string {
+			if f.Focale <= 0 {
+				return ""
+			}
+			return strconv.Itoa(int(math.Round(f.Focale)))
+		}),
+		ore:     classifica(foto, func(f Foto) string { return f.Quando.Format("15") }),
+		perMese: make([]voce, 12),
+	}
+	for i := range r.perMese {
+		r.perMese[i].nome = mesi[i]
 	}
 	for _, f := range foto {
-		perMese[f.Quando.Month()-1].n++
+		r.perMese[f.Quando.Month()-1].n++
 	}
-	top := perMese[0]
-	for _, m := range perMese {
-		if m.n > top.n {
-			top = m
+	for i, m := range r.perMese {
+		if m.n > r.perMese[r.mese].n {
+			r.mese = i
 		}
 	}
-	profilo, perche := ritratto(foto, sc)
-	pieno, _ := time.Parse("2006-01-02", giornate[0].nome)
+	r.profilo, r.perche = ritratto(foto, sc)
+	r.pieno, _ = time.Parse("2006-01-02", r.giornate[0].nome)
+	return r
+}
+
+func mostra(r Riepilogo) {
+	foto, sc, titolo := r.foto, r.scene, r.titolo
+	giornate, macchine, lenti := r.giornate, r.macchine, r.lenti
+	focali, ore, perMese := r.focali, r.ore, r.perMese
+	top, pieno, profilo, perche := perMese[r.mese], r.pieno, r.profilo, r.perche
 
 	schermate := []func(){
 		func() {
