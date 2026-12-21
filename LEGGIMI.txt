@@ -19,7 +19,7 @@ WINDOWS
 
 OPZIONI (vanno prima di anno e cartella)
     -tutto            tutte le foto, di ogni anno
-    -solo R7,2000D    solo queste macchine
+    -solo X-T5,X100V  solo queste macchine
     -veloce           niente animazioni
     -h                aiuto
   Per un altro anno: ./picture-wrapped-linux 2025 ~/Pictures

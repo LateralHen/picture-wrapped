@@ -77,7 +77,7 @@ picture-wrapped [opzioni] [anno] [cartella]
 | `./picture-wrapped-linux` | anno corrente, cartella immagini |
 | `./picture-wrapped-linux 2025 ~/Foto` | anno e cartella a scelta |
 | `./picture-wrapped-linux -tutto` | tutte le foto, di ogni anno |
-| `./picture-wrapped-linux -solo R7,2000D` | solo le macchine indicate |
+| `./picture-wrapped-linux -solo X-T5,X100V` | solo le macchine indicate |
 | `./picture-wrapped-linux -veloce` | senza animazioni |
 
 Le opzioni vanno prima di anno e cartella. Senza cartella cerca in `Pictures/import`, poi in `Pictures` e in `Immagini`.
@@ -102,3 +102,7 @@ go build -o ../picture-wrapped-linux .
 ```
 
 Ogni tag `v*` fa partire una GitHub Action che compila per tutti i sistemi e pubblica la release.
+
+## Licenza
+
+[MIT](LICENSE)
