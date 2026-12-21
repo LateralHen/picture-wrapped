@@ -1,0 +1,45 @@
+# A ogni tag v* compila per tutti i sistemi e pubblica una release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Compila e impacchetta
+        run: |
+          mkdir dist
+          compila() { # sistema, architettura, nome del file
+            (cd sorgenti && CGO_ENABLED=0 GOOS=$1 GOARCH=$2 \
+              go build -trimpath -ldflags "-s -w" -o "../dist/$3" .)
+          }
+          compila linux   amd64 picture-wrapped-linux
+          compila darwin  arm64 picture-wrapped-mac-apple
+          compila darwin  amd64 picture-wrapped-mac-intel
+          compila windows amd64 picture-wrapped-windows.exe
+          cp LEGGIMI.txt dist/
+          cd dist
+          for f in picture-wrapped-linux picture-wrapped-mac-apple picture-wrapped-mac-intel; do
+            tar czf "$f.tar.gz" "$f" LEGGIMI.txt
+          done
+          zip picture-wrapped-windows.zip picture-wrapped-windows.exe LEGGIMI.txt
+
+      - name: Pubblica la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.zip \
+            --title "$GITHUB_REF_NAME" --generate-notes
