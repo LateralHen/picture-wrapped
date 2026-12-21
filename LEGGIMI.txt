@@ -1,0 +1,31 @@
+PICTURE WRAPPED - il riassunto del tuo anno fotografico, nel terminale
+Non c'è niente da installare e non modifica nessuna foto: legge soltanto.
+
+Apri il terminale in questa cartella e lancia il file del tuo sistema.
+
+MAC
+  La prima volta (il programma non è firmato, quindi macOS lo blocca):
+    xattr -d com.apple.quarantine picture-wrapped-mac-*
+  Mac con chip Apple (M1 e successivi):
+    ./picture-wrapped-mac-apple ~/Pictures
+  Mac con Intel:
+    ./picture-wrapped-mac-intel ~/Pictures
+
+LINUX
+    ./picture-wrapped-linux ~/Pictures
+
+WINDOWS
+    .\picture-wrapped-windows.exe C:\percorso\delle\foto
+
+OPZIONI (vanno prima di anno e cartella)
+    -tutto            tutte le foto, di ogni anno
+    -solo R7,2000D    solo queste macchine
+    -veloce           niente animazioni
+    -h                aiuto
+  Per un altro anno: ./picture-wrapped-linux 2025 ~/Pictures
+
+Legge CR3, CR2, NEF, ARW, DNG, RAF, ORF, RW2, PEF e JPG, di qualsiasi macchina,
+sottocartelle comprese. Un JPG che ha già il suo RAW conta una volta sola.
+Senza cartella usa Pictures/import, se c'è, altrimenti Pictures.
+I riquadri si adattano alla finestra, anche se la allarghi mentre è aperto.
+Non legge gli HEIC dell'iPhone né la libreria dell'app Foto.
