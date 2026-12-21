@@ -1,4 +1,4 @@
-# Compila l'app e il programma da terminale per tutti i sistemi.
+# Compila l'app per Linux e Windows e il programma da terminale per tutti.
 # Sul branch app lascia i file fra gli artifact, per provarli; con un tag v*
 # pubblica la release.
 name: Release
@@ -56,46 +56,9 @@ jobs:
             dist/*.tar.gz
             dist/*.zip
 
-  mac:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-go@v7
-        with:
-          go-version: stable
-          cache-dependency-path: sorgenti/go.sum
-
-      - name: Crea Picture Wrapped.app
-        env:
-          CGO_ENABLED: "0"
-        run: |
-          app="Picture Wrapped.app/Contents"
-          mkdir -p "$app/MacOS" "$app/Resources" icona.iconset
-          (cd sorgenti
-            GOARCH=arm64 go build -tags app -trimpath -ldflags "-s -w" -o ../arm64 .
-            GOARCH=amd64 go build -tags app -trimpath -ldflags "-s -w" -o ../amd64 .)
-          lipo -create -output "$app/MacOS/picture-wrapped-app" arm64 amd64
-          for n in 16 32 128 256; do
-            sips -z $n $n sorgenti/icona.png --out icona.iconset/icon_${n}x${n}.png
-            sips -z $((n * 2)) $((n * 2)) sorgenti/icona.png --out icona.iconset/icon_${n}x${n}@2x.png
-          done
-          iconutil -c icns icona.iconset -o "$app/Resources/icona.icns"
-          versione=1.0
-          case "$GITHUB_REF_NAME" in v*) versione="${GITHUB_REF_NAME#v}" ;; esac
-          sed "s/VERSIONE/$versione/" pacchetti/Info.plist > "$app/Info.plist"
-          codesign --force --deep --sign - "Picture Wrapped.app"
-          codesign --verify --deep --strict "Picture Wrapped.app"
-          ditto -c -k --keepParent "Picture Wrapped.app" picture-wrapped-app-mac.zip
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: mac
-          path: picture-wrapped-app-mac.zip
-
   release:
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [linux-windows, mac]
+    needs: linux-windows
     runs-on: ubuntu-latest
     permissions:
       contents: write

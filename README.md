@@ -40,13 +40,12 @@ Apri, scegli la cartella delle foto e scorri le schermate animate, come le stori
 |---|---|
 | Linux (x86-64) | [picture-wrapped-app-linux.tar.gz](https://github.com/LateralHen/picture-wrapped/releases/latest/download/picture-wrapped-app-linux.tar.gz) |
 | Windows | [picture-wrapped-app-windows.zip](https://github.com/LateralHen/picture-wrapped/releases/latest/download/picture-wrapped-app-windows.zip) |
-| Mac (macOS 12 o successivo, Apple e Intel) | [picture-wrapped-app-mac.zip](https://github.com/LateralHen/picture-wrapped/releases/latest/download/picture-wrapped-app-mac.zip) |
 
 **Linux:** estrai l'archivio e lancia `./installa.sh`: l'app compare nel menu. Con `./installa.sh togli` la rimuovi.
 
 **Windows:** estrai lo zip e apri `Picture Wrapped.exe`. Se compare l'avviso di Windows, scegli **Ulteriori informazioni** e poi **Esegui comunque**.
 
-**Mac:** estrai lo zip e trascina l'app in Applicazioni. La prima volta macOS la blocca, perché non è firmata con un account Apple a pagamento: vai in **Impostazioni di Sistema › Privacy e sicurezza** e premi **Apri comunque**.
+**Mac:** l'app non è tra i file da scaricare perché non ho un Mac su cui provarla. Puoi usare la [versione da terminale](#dal-terminale), che crea le stesse immagini, oppure [compilarla dai sorgenti](#compilare-dai-sorgenti).
 
 Si va avanti con un clic, Spazio o la freccia destra, e indietro con la freccia sinistra. `F` mette a schermo intero.
 
@@ -121,16 +120,31 @@ Le opzioni vanno prima di anno e cartella. Senza cartella cerca in `Pictures/imp
 
 ## Compilare dai sorgenti
 
-Serve [Go](https://go.dev/dl/) 1.25 o successivo.
+Si compila su Linux, Windows e Mac. Servono [Git](https://git-scm.com/downloads) e [Go](https://go.dev/dl/) 1.25 o successivo, nient'altro.
+
+**L'app**, su Linux e Mac:
 
 ```sh
 git clone https://github.com/LateralHen/picture-wrapped.git
 cd picture-wrapped/sorgenti
-go build -tags app -o ../picture-wrapped-app .    # l'app
-go build -o ../picture-wrapped-linux .             # il programma da terminale
+go build -tags app -o ../picture-wrapped-app .
+../picture-wrapped-app
 ```
 
-Ogni tag `v*` fa partire una GitHub Action che compila per tutti i sistemi e pubblica la release.
+Su Windows le ultime due righe diventano:
+
+```powershell
+go build -tags app -ldflags "-H=windowsgui" -o ..\picture-wrapped-app.exe .
+..\picture-wrapped-app.exe
+```
+
+**Il programma da terminale** si compila allo stesso modo, senza `-tags app`:
+
+```sh
+go build -o ../picture-wrapped .
+```
+
+Ogni tag `v*` fa partire una GitHub Action che compila tutto e pubblica la release.
 
 ## Licenza
 
