@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Picture Wrapped
+Comment=Il riassunto del tuo anno fotografico
+Exec=PROGRAMMA
+Icon=picture-wrapped
+Terminal=false
+Categories=Graphics;Photography;
+StartupWMClass=picture-wrapped

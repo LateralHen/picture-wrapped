@@ -1,15 +1,15 @@
-# A ogni tag v* compila per tutti i sistemi e pubblica una release.
+# Compila l'app e il programma da terminale per tutti i sistemi.
+# Sul branch app lascia i file fra gli artifact, per provarli; con un tag v*
+# pubblica la release.
 name: Release
 
 on:
   push:
     tags: ["v*"]
-
-permissions:
-  contents: write
+    branches: [app]
 
 jobs:
-  release:
+  linux-windows:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -17,29 +17,99 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: stable
-          cache: false
+          cache-dependency-path: sorgenti/go.sum
+
+      - name: Prova
+        run: cd sorgenti && go vet . && go vet -tags app . && go test .
 
       - name: Compila e impacchetta
+        env:
+          CGO_ENABLED: "0"
         run: |
           mkdir dist
-          compila() { # sistema, architettura, nome del file
-            (cd sorgenti && CGO_ENABLED=0 GOOS=$1 GOARCH=$2 \
-              go build -trimpath -ldflags "-s -w" -o "../dist/$3" .)
+          compila() { # sistema, architettura, nome del file, altre opzioni
+            (cd sorgenti && GOOS=$1 GOARCH=$2 \
+              go build -trimpath -ldflags "-s -w $5" $4 -o "../dist/$3" .)
           }
+          # Programma da terminale
           compila linux   amd64 picture-wrapped-linux
           compila darwin  arm64 picture-wrapped-mac-apple
           compila darwin  amd64 picture-wrapped-mac-intel
           compila windows amd64 picture-wrapped-windows.exe
-          cp LEGGIMI.txt dist/
+          # App con la finestra
+          compila linux   amd64 picture-wrapped-app "-tags app"
+          compila windows amd64 "Picture Wrapped.exe" "-tags app" -H=windowsgui
+          cp LEGGIMI.txt sorgenti/icona.png pacchetti/installa.sh pacchetti/picture-wrapped.desktop dist/
           cd dist
           for f in picture-wrapped-linux picture-wrapped-mac-apple picture-wrapped-mac-intel; do
             tar czf "$f.tar.gz" "$f" LEGGIMI.txt
           done
           zip picture-wrapped-windows.zip picture-wrapped-windows.exe LEGGIMI.txt
+          tar czf picture-wrapped-app-linux.tar.gz \
+            picture-wrapped-app icona.png installa.sh picture-wrapped.desktop
+          zip picture-wrapped-app-windows.zip "Picture Wrapped.exe"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-windows
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache-dependency-path: sorgenti/go.sum
+
+      - name: Crea Picture Wrapped.app
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          app="Picture Wrapped.app/Contents"
+          mkdir -p "$app/MacOS" "$app/Resources" icona.iconset
+          (cd sorgenti
+            GOARCH=arm64 go build -tags app -trimpath -ldflags "-s -w" -o ../arm64 .
+            GOARCH=amd64 go build -tags app -trimpath -ldflags "-s -w" -o ../amd64 .)
+          lipo -create -output "$app/MacOS/picture-wrapped-app" arm64 amd64
+          for n in 16 32 128 256; do
+            sips -z $n $n sorgenti/icona.png --out icona.iconset/icon_${n}x${n}.png
+            sips -z $((n * 2)) $((n * 2)) sorgenti/icona.png --out icona.iconset/icon_${n}x${n}@2x.png
+          done
+          iconutil -c icns icona.iconset -o "$app/Resources/icona.icns"
+          versione=1.0
+          case "$GITHUB_REF_NAME" in v*) versione="${GITHUB_REF_NAME#v}" ;; esac
+          sed "s/VERSIONE/$versione/" pacchetti/Info.plist > "$app/Info.plist"
+          codesign --force --deep --sign - "Picture Wrapped.app"
+          codesign --verify --deep --strict "Picture Wrapped.app"
+          ditto -c -k --keepParent "Picture Wrapped.app" picture-wrapped-app-mac.zip
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac
+          path: picture-wrapped-app-mac.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [linux-windows, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
 
       - name: Pubblica la release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.zip \
+          gh release create "$GITHUB_REF_NAME" dist/* \
             --title "$GITHUB_REF_NAME" --generate-notes

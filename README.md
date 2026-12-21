@@ -2,7 +2,7 @@
 
 # Picture Wrapped
 
-**Il riassunto del tuo anno fotografico, nel terminale.**
+**Il riassunto del tuo anno fotografico.**
 
 Come lo Spotify Wrapped, ma con le tue foto: quante ne hai fatte, con cosa, quando e a che focale.
 
@@ -32,25 +32,35 @@ Come lo Spotify Wrapped, ma con le tue foto: quante ne hai fatte, con cosa, quan
 | Mitraglia | fai tante foto per ogni scena |
 | Tuttofare | fai un po' di tutto |
 
+## L'app
+
+Apri, scegli la cartella delle foto e scorri le schermate animate, come le storie.
+
+| Sistema | File |
+|---|---|
+| Linux (x86-64) | [picture-wrapped-app-linux.tar.gz](https://github.com/LateralHen/picture-wrapped/releases/latest/download/picture-wrapped-app-linux.tar.gz) |
+| Windows | [picture-wrapped-app-windows.zip](https://github.com/LateralHen/picture-wrapped/releases/latest/download/picture-wrapped-app-windows.zip) |
+| Mac (macOS 12 o successivo, Apple e Intel) | [picture-wrapped-app-mac.zip](https://github.com/LateralHen/picture-wrapped/releases/latest/download/picture-wrapped-app-mac.zip) |
+
+**Linux:** estrai l'archivio e lancia `./installa.sh`: l'app compare nel menu. Con `./installa.sh togli` la rimuovi.
+
+**Windows:** estrai lo zip e apri `Picture Wrapped.exe`. Se compare l'avviso di Windows, scegli **Ulteriori informazioni** e poi **Esegui comunque**.
+
+**Mac:** estrai lo zip e trascina l'app in Applicazioni. La prima volta macOS la blocca, perché non è firmata con un account Apple a pagamento: vai in **Impostazioni di Sistema › Privacy e sicurezza** e premi **Apri comunque**.
+
+Si va avanti con un clic, Spazio o la freccia destra, e indietro con la freccia sinistra. `F` mette a schermo intero.
+
 ## Le immagini da condividere
 
-Alla fine trovi anche **sette immagini verticali** (1080x1920), pronte per le storie. Il programma le crea da solo nella cartella `picture-wrapped-2026` e la apre.
+Ogni schermata diventa anche un'**immagine verticale** (1080x1920), pronta per le storie: è l'ultimo fotogramma dell'animazione. L'app le salva da sola in `Pictures/picture-wrapped-2026`, il programma da terminale nella cartella da cui lo lanci.
 
-Le foto le pesca a caso tra le tue, ma sempre in tema: per la focale preferita una scattata a quella focale, per il buio quella con gli ISO più alti, e così via. I numeri non cambiano, le foto sì.
-
-**Una non ti piace?** Rifai solo quella, con il suo numero:
-
-```sh
-./picture-wrapped-linux -rifai 4
-```
-
-Se invece rilanci il programma normalmente, le rifà tutte e sette.
+Le foto le pesca a caso tra le tue, ma sempre in tema: per la focale preferita una scattata a quella focale, per il buio quella con gli ISO più alti, e così via. I numeri non cambiano, le foto sì. A ogni avvio le immagini vengono rifatte: sposta quelle che vuoi tenere.
 
 Prima di pubblicarle controlla chi si vede.
 
-## Installazione
+## Dal terminale
 
-Non c'è niente da installare: scarica il file del tuo sistema, estrailo e apri il terminale in quella cartella.
+C'è anche una versione che gira tutta nel terminale. Scarica il file del tuo sistema, estrailo e apri il terminale in quella cartella.
 
 | Sistema | File |
 |---|---|
@@ -82,7 +92,7 @@ xattr -d com.apple.quarantine picture-wrapped-mac-*
 
 Con un Mac Intel usa `./picture-wrapped-mac-intel`.
 
-## Uso
+### Opzioni
 
 ```
 picture-wrapped [opzioni] [anno] [cartella]
@@ -111,12 +121,13 @@ Le opzioni vanno prima di anno e cartella. Senza cartella cerca in `Pictures/imp
 
 ## Compilare dai sorgenti
 
-Serve [Go](https://go.dev/dl/) 1.21 o successivo.
+Serve [Go](https://go.dev/dl/) 1.25 o successivo.
 
 ```sh
 git clone https://github.com/LateralHen/picture-wrapped.git
 cd picture-wrapped/sorgenti
-go build -o ../picture-wrapped-linux .
+go build -tags app -o ../picture-wrapped-app .    # l'app
+go build -o ../picture-wrapped-linux .             # il programma da terminale
 ```
 
 Ogni tag `v*` fa partire una GitHub Action che compila per tutti i sistemi e pubblica la release.

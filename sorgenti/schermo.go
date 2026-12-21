@@ -125,9 +125,9 @@ func gigante(testo string, tinte []int, k int) {
 	}
 }
 
-// conta fa salire un numero gigante da zero al valore finale; altre è il
+// contaTerminale fa salire un numero gigante da zero al valore finale; altre è il
 // numero di righe da lasciare libere per il resto della schermata.
-func conta(n int, suffisso string, tinte []int, altre int) {
+func contaTerminale(n int, suffisso string, tinte []int, altre int) {
 	largo := len(fmt.Sprint(n))
 	colonne, righe := misura()
 	k := ingrandimento(fmt.Sprint(n)+suffisso, colonne-2*len(margine), righe-altre)
