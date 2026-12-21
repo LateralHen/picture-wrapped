@@ -1,13 +1,15 @@
-// Picture Wrapped: il riassunto del tuo anno fotografico, nel terminale.
+// Picture Wrapped: il riassunto del tuo anno fotografico.
+//
+// Dagli stessi sorgenti nascono due programmi: quello per il terminale
+// (terminale.go) e, con il tag "app", quello con la finestra (app.go).
 package main
 
 import (
-	"flag"
 	"fmt"
 	"io/fs"
 	"math"
 	"os"
-	"os/signal"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -25,78 +27,16 @@ var (
 	jpg    = regexp.MustCompile(`(?i)\.jpe?g$`)
 )
 
-const aiuto = `Picture Wrapped: il riassunto del tuo anno fotografico.
-
-Uso: picture-wrapped [opzioni] [anno] [cartella]
-
-  picture-wrapped                       anno corrente, cartella immagini
-  picture-wrapped 2025 ~/Foto           anno e cartella a scelta
-  picture-wrapped -tutto                tutte le foto, di ogni anno
-  picture-wrapped -solo R7,2000D        solo queste macchine
-
-Opzioni:
-  -tutto     non filtra per anno
-  -solo X,Y  conta solo i modelli che contengono X o Y
-  -veloce    niente animazioni
-
-Conta RAW e JPG, sottocartelle comprese; un JPG che ha già il suo RAW conta
-una volta sola. Legge soltanto, non modifica nulla.
-`
-
-func main() {
-	tutto := flag.Bool("tutto", false, "")
-	veloce := flag.Bool("veloce", false, "")
-	solo := flag.String("solo", "", "")
-	flag.Usage = func() { fmt.Print(aiuto) }
-	flag.Parse()
-
-	if s, err := os.Stdout.Stat(); err == nil {
-		tty = s.Mode()&os.ModeCharDevice != 0 && preparaTerminale()
+// apri mostra una cartella o un'immagine; se non ci riesce, pazienza.
+func apri(percorso string) {
+	comando := "xdg-open"
+	switch runtime.GOOS {
+	case "darwin":
+		comando = "open"
+	case "windows":
+		comando = "explorer"
 	}
-	animato = tty && !*veloce
-	fine := make(chan os.Signal, 1)
-	signal.Notify(fine, os.Interrupt)
-	go func() { <-fine; ripristina(); fmt.Println(); os.Exit(130) }()
-
-	anno, annoScelto, cartella := time.Now().Year(), false, ""
-	for _, a := range flag.Args() {
-		if n, err := strconv.Atoi(a); err == nil && len(a) == 4 {
-			anno, annoScelto = n, true
-		} else {
-			cartella = a
-		}
-	}
-	if cartella == "" {
-		cartella = cartellaPredefinita()
-	}
-	if s, err := os.Stat(cartella); err != nil || !s.IsDir() {
-		errore("Cartella non trovata: " + cartella)
-	}
-
-	foto := carica(cartella, *solo)
-	if len(foto) == 0 {
-		errore("Nessuna foto con dati EXIF in " + cartella)
-	}
-	titolo := "di sempre"
-	if !*tutto {
-		if !annoScelto && len(dellAnno(foto, anno)) == 0 {
-			anno = foto[len(foto)-1].Quando.Year() // l'ultimo anno con foto
-		}
-		if foto = dellAnno(foto, anno); len(foto) == 0 {
-			errore(fmt.Sprintf("Nessuna foto del %d in %s", anno, cartella))
-		}
-		titolo = strconv.Itoa(anno)
-	}
-	mostra(foto, titolo)
-	ripristina()
-}
-
-func errore(msg string) {
-	fmt.Fprintln(os.Stderr, msg)
-	if tty && runtime.GOOS == "windows" { // aperto col doppio clic
-		avanti("Invio per chiudere", nil)
-	}
-	os.Exit(1)
+	_ = exec.Command(comando, percorso).Start()
 }
 
 func cartellaPredefinita() string {
@@ -110,6 +50,15 @@ func cartellaPredefinita() string {
 	return "."
 }
 
+// annoGiusto è l'anno in corso, o l'ultimo con delle foto se è ancora vuoto.
+func annoGiusto(foto []Foto) int {
+	anno := time.Now().Year()
+	if len(dellAnno(foto, anno)) == 0 {
+		anno = foto[len(foto)-1].Quando.Year()
+	}
+	return anno
+}
+
 func dellAnno(foto []Foto, anno int) (sel []Foto) {
 	for _, f := range foto {
 		if f.Quando.Year() == anno {
@@ -119,8 +68,12 @@ func dellAnno(foto []Foto, anno int) (sel []Foto) {
 	return
 }
 
-func carica(cartella, solo string) []Foto {
+// carica legge le foto della cartella; avanza viene chiamata a ogni foto letta.
+func carica(cartella, solo string, avanza func(letti, totale int)) (foto []Foto, saltati int) {
 	var listaRaw, listaJpg []string
+	if vera, err := filepath.EvalSymlinks(cartella); err == nil {
+		cartella = vera // WalkDir non entra nei collegamenti
+	}
 	filepath.WalkDir(cartella, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return nil // cartella illeggibile: si va avanti
@@ -178,12 +131,10 @@ func carica(cartella, solo string) []Foto {
 		}
 	}
 	var lette []Foto
-	letti, saltati := 0, 0
+	letti := 0
 	for f := range esiti {
 		letti++
-		if tty && (letti%25 == 0 || letti == len(lista)) {
-			fmt.Printf("\r%sSviluppo il rullino… %d/%d", margine, letti, len(lista))
-		}
+		avanza(letti, len(lista))
 		if f == nil {
 			saltati++
 			continue
@@ -195,21 +146,14 @@ func carica(cartella, solo string) []Foto {
 			lette = append(lette, *f)
 		}
 	}
-	foto := senzaDoppioni(lette)
-	if tty {
-		fmt.Println()
-	}
-	if saltati > 0 {
-		fmt.Fprintf(os.Stderr, "%s%d file saltati (EXIF assenti o illeggibili)\n", margine, saltati)
-		pausa(1500)
-	}
+	foto = senzaDoppioni(lette)
 	sort.Slice(foto, func(i, j int) bool {
 		if !foto[i].Quando.Equal(foto[j].Quando) {
 			return foto[i].Quando.Before(foto[j].Quando)
 		}
 		return foto[i].Nome < foto[j].Nome
 	})
-	return foto
+	return foto, saltati
 }
 
 // senzaDoppioni toglie le copie dello stesso scatto e i JPG che hanno già il
@@ -380,33 +324,55 @@ func ritratto(foto, sc []Foto) (nome, perche string) {
 
 // --- schermate ---
 
-func mostra(foto []Foto, titolo string) {
+// Riepilogo raccoglie i numeri dell'anno, per il terminale e per le immagini.
+type Riepilogo struct {
+	titolo                                          string // "2026" o "di sempre"
+	foto, scene                                     []Foto
+	giornate, macchine, lenti, focali, ore, perMese []voce
+	mese                                            int // il mese con più foto, da 0
+	pieno                                           time.Time
+	profilo, perche                                 string
+}
+
+func riassumi(foto []Foto, titolo string) Riepilogo {
 	sc := scene(foto)
-	giornate := classifica(foto, func(f Foto) string { return f.Quando.Format("2006-01-02") })
-	macchine := classifica(foto, func(f Foto) string { return f.Macchina })
-	lenti := classifica(foto, func(f Foto) string { return f.Lente })
-	focali := classifica(sc, func(f Foto) string {
-		if f.Focale <= 0 {
-			return ""
-		}
-		return strconv.Itoa(int(math.Round(f.Focale)))
-	})
-	ore := classifica(foto, func(f Foto) string { return f.Quando.Format("15") })
-	perMese := make([]voce, 12)
-	for i := range perMese {
-		perMese[i].nome = mesi[i]
+	r := Riepilogo{
+		titolo:   titolo,
+		foto:     foto,
+		scene:    sc,
+		giornate: classifica(foto, func(f Foto) string { return f.Quando.Format("2006-01-02") }),
+		macchine: classifica(foto, func(f Foto) string { return f.Macchina }),
+		lenti:    classifica(foto, func(f Foto) string { return f.Lente }),
+		focali: classifica(sc, func(f Foto) string {
+			if f.Focale <= 0 {
+				return ""
+			}
+			return strconv.Itoa(int(math.Round(f.Focale)))
+		}),
+		ore:     classifica(foto, func(f Foto) string { return f.Quando.Format("15") }),
+		perMese: make([]voce, 12),
+	}
+	for i := range r.perMese {
+		r.perMese[i].nome = mesi[i]
 	}
 	for _, f := range foto {
-		perMese[f.Quando.Month()-1].n++
+		r.perMese[f.Quando.Month()-1].n++
 	}
-	top := perMese[0]
-	for _, m := range perMese {
-		if m.n > top.n {
-			top = m
+	for i, m := range r.perMese {
+		if m.n > r.perMese[r.mese].n {
+			r.mese = i
 		}
 	}
-	profilo, perche := ritratto(foto, sc)
-	pieno, _ := time.Parse("2006-01-02", giornate[0].nome)
+	r.profilo, r.perche = ritratto(foto, sc)
+	r.pieno, _ = time.Parse("2006-01-02", r.giornate[0].nome)
+	return r
+}
+
+func mostra(r Riepilogo) {
+	foto, sc, titolo := r.foto, r.scene, r.titolo
+	giornate, macchine, lenti := r.giornate, r.macchine, r.lenti
+	focali, ore, perMese := r.focali, r.ore, r.perMese
+	top, pieno, profilo, perche := perMese[r.mese], r.pieno, r.profilo, r.perche
 
 	schermate := []func(){
 		func() {
@@ -418,7 +384,7 @@ func mostra(foto []Foto, titolo string) {
 		func() {
 			riga("Hai premuto il pulsante di scatto")
 			fmt.Println()
-			conta(len(foto), "", alba, 10)
+			contaTerminale(len(foto), "", alba, 10)
 			fmt.Println()
 			riga("volte, in ", forte(220, plurale(len(giornate), "giorno", "giorni diversi")), ".")
 			riga(colora(grigio, "Contando ogni raffica una volta: "+plurale(len(sc), "scena", "scene")+"."))
@@ -443,7 +409,7 @@ func mostra(foto []Foto, titolo string) {
 			riga("La tua focale preferita")
 			fmt.Println()
 			n, _ := strconv.Atoi(focali[0].nome)
-			conta(n, "mm", bosco, 19)
+			contaTerminale(n, "mm", bosco, 19)
 			fmt.Println()
 			seguono := ""
 			for i, v := range focali[1:min(4, len(focali))] {

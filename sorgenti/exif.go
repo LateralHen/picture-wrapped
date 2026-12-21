@@ -16,6 +16,9 @@ import (
 
 const (
 	tagModello   = 0x0110
+	tagStrisce   = 0x0111
+	tagVerso     = 0x0112
+	tagLunghezza = 0x0117
 	tagExifIFD   = 0x8769
 	tagPosa      = 0x829A
 	tagApertura  = 0x829D
@@ -35,6 +38,7 @@ type valore struct {
 
 type Foto struct {
 	Nome, Macchina, Lente       string
+	Percorso                    string
 	Quando                      time.Time
 	Focale, Apertura, ISO, Posa float64
 }
@@ -56,6 +60,7 @@ func leggiFoto(percorso string) (Foto, error) {
 		return foto, err
 	}
 	foto = Foto{
+		Percorso: percorso,
 		Macchina: strings.TrimPrefix(tag[tagModello].testo, "Canon "),
 		Lente:    tag[tagLente].testo,
 		Quando:   quando,
@@ -203,7 +208,7 @@ func leggiIFD(r io.ReaderAt, base, pos int64, ordine binary.ByteOrder, tag map[u
 		id, tipo := ordine.Uint16(voci), ordine.Uint16(voci[2:])
 		switch id {
 		case tagModello, tagExifIFD, tagPosa, tagApertura, tagISO, tagISOEsteso,
-			tagData, tagFocale, tagLente:
+			tagData, tagFocale, tagLente, tagStrisce, tagVerso, tagLunghezza:
 		default:
 			continue
 		}

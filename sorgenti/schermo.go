@@ -63,7 +63,7 @@ func pausa(ms int) {
 	}
 }
 
-var font = map[rune][5]string{
+var font5 = map[rune][5]string{
 	'0': {"###", "# #", "# #", "# #", "###"},
 	'1': {"## ", " # ", " # ", " # ", "###"},
 	'2': {"###", "  #", "###", "#  ", "###"},
@@ -89,7 +89,7 @@ var font = map[rune][5]string{
 func ingrandimento(testo string, colonne, righe int) int {
 	celle := 0
 	for _, r := range testo {
-		celle += len(font[r][0]) + 1
+		celle += len(font5[r][0]) + 1
 	}
 	if celle*2 > colonne {
 		return 0
@@ -104,7 +104,7 @@ func lettere(testo string, k int) (righe []string) {
 	for i := 0; i < 5; i++ {
 		var b strings.Builder
 		for _, r := range testo {
-			for _, c := range font[r][i] + " " {
+			for _, c := range font5[r][i] + " " {
 				if c == '#' {
 					b.WriteString(strings.Repeat("█", largo))
 				} else {
@@ -125,9 +125,9 @@ func gigante(testo string, tinte []int, k int) {
 	}
 }
 
-// conta fa salire un numero gigante da zero al valore finale; altre è il
+// contaTerminale fa salire un numero gigante da zero al valore finale; altre è il
 // numero di righe da lasciare libere per il resto della schermata.
-func conta(n int, suffisso string, tinte []int, altre int) {
+func contaTerminale(n int, suffisso string, tinte []int, altre int) {
 	largo := len(fmt.Sprint(n))
 	colonne, righe := misura()
 	k := ingrandimento(fmt.Sprint(n)+suffisso, colonne-2*len(margine), righe-altre)
