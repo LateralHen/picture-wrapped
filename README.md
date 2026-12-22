@@ -2,71 +2,75 @@
 
 # Picture Wrapped
 
-**Il riassunto del tuo anno fotografico.**
+**Your year in photos.**
 
-Come lo Spotify Wrapped, ma con le tue foto: quante ne hai fatte, con cosa, quando e a che focale.
+Like Spotify Wrapped, but with your own pictures: how many you took, with what gear, when, and at which focal length.
 
-[**Scarica l'ultima versione**](https://github.com/LateralHen/picture-wrapped/releases/latest)
+[**Download the latest version**](https://github.com/LateralHen/picture-wrapped/releases/latest)
 
-<img src="docs/demo.gif" alt="Picture Wrapped in funzione nel terminale" width="800">
+<img src="docs/demo.gif" alt="Picture Wrapped running in the terminal" width="800">
 
-<sub>Dati di esempio</sub>
+<sub>Sample data</sub>
+
+<sub><a href="README.it.md">Leggi in italiano</a></sub>
 
 </div>
 
-## Cosa ti racconta
+The interface is in Italian only, for now.
 
-- **Quante foto** hai scattato e in quanti giorni
-- **L'obiettivo e la macchina** che usi di più
-- **La tua focale preferita**, e come si distribuiscono tutte le altre
-- **Il mese, l'ora e la giornata** in cui hai scattato di più
-- **Quanto buio hai sfidato**: ISO più alto e posa più lunga
-- **Il tuo profilo** da fotografo
+## What it tells you
 
-| Profilo | Ci finisci se... |
+- **How many photos** you took, and on how many days
+- **The lens and camera** you use the most
+- **Your favorite focal length**, and how all the others are spread
+- **The month, the hour and the day** you shot the most
+- **How dark you dared to go**: highest ISO and longest exposure
+- **Your profile** as a photographer
+
+| Profile | You get it if... |
 |---|---|
-| Nottambulo | scatti spesso dopo le 20 |
-| Cecchino | vai spesso oltre i 70mm |
-| Esploratore | stai quasi sempre a 24mm o meno |
-| Cacciatore di luce | scatti spesso a f/2.8 o più aperto |
-| Mitraglia | fai tante foto per ogni scena |
-| Tuttofare | fai un po' di tutto |
+| Nottambulo (night owl) | you often shoot after 8 pm |
+| Cecchino (sniper) | you often go beyond 70mm |
+| Esploratore (explorer) | you are almost always at 24mm or wider |
+| Cacciatore di luce (light hunter) | you often shoot at f/2.8 or wider |
+| Mitraglia (machine gun) | you take many photos of every scene |
+| Tuttofare (all-rounder) | you do a bit of everything |
 
-## L'app
+## The app
 
-Apri, scegli la cartella delle foto e scorri le schermate animate, come le storie.
+Open it, choose your photo folder and go through the animated screens, like stories.
 
-| Sistema | File |
+| System | File |
 |---|---|
 | Linux (x86-64) | [picture-wrapped-app-linux.tar.gz](https://github.com/LateralHen/picture-wrapped/releases/latest/download/picture-wrapped-app-linux.tar.gz) |
 | Windows | [picture-wrapped-app-windows.zip](https://github.com/LateralHen/picture-wrapped/releases/latest/download/picture-wrapped-app-windows.zip) |
 
-**Linux:** estrai l'archivio e lancia `./installa.sh`: l'app compare nel menu. Con `./installa.sh togli` la rimuovi.
+**Linux:** extract the archive and run `./installa.sh`: the app appears in your menu. `./installa.sh togli` removes it.
 
-**Windows:** estrai lo zip e apri `Picture Wrapped.exe`. Se compare l'avviso di Windows, scegli **Ulteriori informazioni** e poi **Esegui comunque**.
+**Windows:** extract the zip and open `Picture Wrapped.exe`. If Windows shows a warning, choose **More info** and then **Run anyway**.
 
-**Mac:** l'app non è tra i file da scaricare perché non ho un Mac su cui provarla. Puoi usare la [versione da terminale](#dal-terminale), che crea le stesse immagini, oppure [compilarla dai sorgenti](#compilare-dai-sorgenti).
+**Mac:** the app is not among the downloads because I don't have a Mac to test it on. You can use the [terminal version](#from-the-terminal), which creates the same images, or [build it from source](#building-from-source).
 
-Si va avanti con un clic, Spazio o la freccia destra, e indietro con la freccia sinistra. `F` mette a schermo intero.
+Click, Space or the right arrow moves forward, the left arrow goes back. `F` toggles full screen.
 
-## Le immagini da condividere
+## Images to share
 
-Ogni schermata diventa anche un'**immagine verticale** (1080x1920), pronta per le storie: è l'ultimo fotogramma dell'animazione. L'app le salva da sola in `Pictures/picture-wrapped-2026`, il programma da terminale nella cartella da cui lo lanci.
+Every screen also becomes a **vertical image** (1080x1920), ready for stories: it is the last frame of the animation. The app saves them on its own in `Pictures/picture-wrapped-2026`; the terminal program saves them in the folder you run it from.
 
-Le foto le pesca a caso tra le tue, ma sempre in tema: per la focale preferita una scattata a quella focale, per il buio quella con gli ISO più alti, e così via. I numeri non cambiano, le foto sì. A ogni avvio le immagini vengono rifatte: sposta quelle che vuoi tenere.
+The photos are picked at random from yours, but always on theme: one taken at your favorite focal length, the one with the highest ISO for darkness, and so on. The numbers stay the same, the photos change. Images are redone on every launch, so move the ones you want to keep.
 
-Prima di pubblicarle controlla chi si vede.
+Before posting them, check who is in the picture.
 
-## Dal terminale
+## From the terminal
 
-C'è anche una versione che gira tutta nel terminale. Scarica il file del tuo sistema, estrailo e apri il terminale in quella cartella.
+There is also a version that runs entirely in the terminal. Download the file for your system, extract it and open a terminal in that folder.
 
-| Sistema | File |
+| System | File |
 |---|---|
 | Linux (x86-64) | [picture-wrapped-linux.tar.gz](https://github.com/LateralHen/picture-wrapped/releases/latest/download/picture-wrapped-linux.tar.gz) |
 | Windows | [picture-wrapped-windows.zip](https://github.com/LateralHen/picture-wrapped/releases/latest/download/picture-wrapped-windows.zip) |
-| Mac con chip Apple (M1 e successivi) | [picture-wrapped-mac-apple.tar.gz](https://github.com/LateralHen/picture-wrapped/releases/latest/download/picture-wrapped-mac-apple.tar.gz) |
-| Mac con Intel | [picture-wrapped-mac-intel.tar.gz](https://github.com/LateralHen/picture-wrapped/releases/latest/download/picture-wrapped-mac-intel.tar.gz) |
+| Mac with Apple silicon (M1 and later) | [picture-wrapped-mac-apple.tar.gz](https://github.com/LateralHen/picture-wrapped/releases/latest/download/picture-wrapped-mac-apple.tar.gz) |
+| Mac with Intel | [picture-wrapped-mac-intel.tar.gz](https://github.com/LateralHen/picture-wrapped/releases/latest/download/picture-wrapped-mac-intel.tar.gz) |
 
 **Linux**
 
@@ -77,52 +81,52 @@ C'è anche una versione che gira tutta nel terminale. Scarica il file del tuo si
 **Windows**
 
 ```powershell
-.\picture-wrapped-windows.exe C:\percorso\delle\foto
+.\picture-wrapped-windows.exe C:\path\to\your\photos
 ```
 
 **Mac**
 
-Il programma non è firmato, quindi la prima volta va sbloccato:
+The program is not signed, so it has to be unlocked the first time:
 
 ```sh
 xattr -d com.apple.quarantine picture-wrapped-mac-*
 ./picture-wrapped-mac-apple ~/Pictures
 ```
 
-Con un Mac Intel usa `./picture-wrapped-mac-intel`.
+On an Intel Mac use `./picture-wrapped-mac-intel`.
 
-### Opzioni
+### Options
 
 ```
-picture-wrapped [opzioni] [anno] [cartella]
+picture-wrapped [options] [year] [folder]
 ```
 
-| Esempio su Linux | Cosa fa |
+| Example on Linux | What it does |
 |---|---|
-| `./picture-wrapped-linux` | anno corrente, cartella immagini |
-| `./picture-wrapped-linux 2025 ~/Foto` | anno e cartella a scelta |
-| `./picture-wrapped-linux -tutto` | tutte le foto, di ogni anno |
-| `./picture-wrapped-linux -solo X-T5,X100V` | solo le macchine indicate |
-| `./picture-wrapped-linux -veloce` | senza animazioni |
-| `./picture-wrapped-linux -immagini` | solo le immagini, senza le schermate |
-| `./picture-wrapped-linux -rifai 1,4` | rifà solo le immagini 1 e 4 con altre foto |
+| `./picture-wrapped-linux` | current year, pictures folder |
+| `./picture-wrapped-linux 2025 ~/Photos` | a year and folder of your choice |
+| `./picture-wrapped-linux -tutto` | all photos, from every year |
+| `./picture-wrapped-linux -solo X-T5,X100V` | only the cameras listed |
+| `./picture-wrapped-linux -veloce` | no animations |
+| `./picture-wrapped-linux -immagini` | only the images, without the screens |
+| `./picture-wrapped-linux -rifai 1,4` | redoes only images 1 and 4 with other photos |
 
-Le opzioni vanno prima di anno e cartella. Senza cartella cerca in `Pictures/import`, poi in `Pictures` e in `Immagini`.
+Options go before the year and folder. Without a folder it looks in `Pictures/import`, then in `Pictures` and in `Immagini`.
 
-## Come conta
+## How it counts
 
-- **Formati:** CR3, CR2, NEF, ARW, DNG, RAF, ORF, RW2, PEF e JPG, sottocartelle comprese.
-- **Doppioni:** le copie dello stesso scatto e i JPG che hanno già il loro RAW contano una volta sola.
-- **Scene:** focali, ISO e profilo si calcolano sulle scene, non sulle singole foto. Una raffica vale una scena, così trenta scatti di fila non falsano la classifica.
-- **Non supportati:** gli HEIC dell'iPhone e la libreria dell'app Foto del Mac.
+- **Formats:** CR3, CR2, NEF, ARW, DNG, RAF, ORF, RW2, PEF and JPG, including subfolders.
+- **Duplicates:** copies of the same shot, and JPGs that already have their RAW, count once.
+- **Scenes:** focal lengths, ISO and profile are worked out on scenes, not on single photos. A burst counts as one scene, so thirty shots in a row don't skew the ranking.
+- **Not supported:** iPhone HEIC files and the Mac Photos library.
 
-**Le tue foto restano tue:** il programma le legge soltanto, non modifica nessuna foto e non si collega a internet.
+**Your photos stay yours:** the program only reads them, never changes any photo and does not connect to the internet.
 
-## Compilare dai sorgenti
+## Building from source
 
-Si compila su Linux, Windows e Mac. Servono [Git](https://git-scm.com/downloads) e [Go](https://go.dev/dl/) 1.25 o successivo, nient'altro.
+It builds on Linux, Windows and Mac. You need [Git](https://git-scm.com/downloads) and [Go](https://go.dev/dl/) 1.25 or later, nothing else.
 
-**L'app**, su Linux e Mac:
+**The app**, on Linux and Mac:
 
 ```sh
 git clone https://github.com/LateralHen/picture-wrapped.git
@@ -131,21 +135,21 @@ go build -tags app -o ../picture-wrapped-app .
 ../picture-wrapped-app
 ```
 
-Su Windows le ultime due righe diventano:
+On Windows the last two lines become:
 
 ```powershell
 go build -tags app -ldflags "-H=windowsgui" -o ..\picture-wrapped-app.exe .
 ..\picture-wrapped-app.exe
 ```
 
-**Il programma da terminale** si compila allo stesso modo, senza `-tags app`:
+**The terminal program** builds the same way, without `-tags app`:
 
 ```sh
 go build -o ../picture-wrapped .
 ```
 
-Ogni tag `v*` fa partire una GitHub Action che compila tutto e pubblica la release.
+Every `v*` tag starts a GitHub Action that builds everything and publishes the release.
 
-## Licenza
+## License
 
-Codice con licenza [MIT](LICENSE). Il carattere Bricolage Grotesque è distribuito con la [SIL Open Font License](sorgenti/caratteri/LICENZA-OFL.txt).
+Code under the [MIT](LICENSE) license. The Bricolage Grotesque typeface is distributed under the [SIL Open Font License](sorgenti/caratteri/LICENZA-OFL.txt).
